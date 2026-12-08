@@ -47,4 +47,59 @@ void main() {
       isTrue,
     );
   });
+
+  test('positional arguments before -- are test paths', () {
+    final RunnerOptions o = RunnerOptions.parse(const <String>[
+      'test/a',
+      'test/b_test.dart',
+    ]);
+
+    expect(o.paths, <String>['test/a', 'test/b_test.dart']);
+    expect(o.noCache, isFalse);
+  });
+
+  test('flag values are not paths', () {
+    final RunnerOptions o = RunnerOptions.parse(const <String>[
+      '--shards',
+      '3',
+      'test/a',
+      '--store',
+      'dir',
+    ]);
+
+    expect(o.paths, <String>['test/a']);
+    expect(o.shards, 3);
+    expect(
+      RunnerOptions.parse(const <String>['test/a', '--shards', '3']).paths,
+      <String>['test/a'],
+    );
+  });
+
+  test('paths after -- stay test arguments', () {
+    final RunnerOptions o = RunnerOptions.parse(const <String>['--', 'test/a']);
+
+    expect(o.paths, isEmpty);
+    expect(o.testArgs, <String>['test/a']);
+    expect(o.noCache, isTrue);
+  });
+
+  test('unknown options before -- are reported, never taken as paths', () {
+    final RunnerOptions o = RunnerOptions.parse(const <String>[
+      '--name',
+      'login',
+      '-j',
+      '4',
+      '--cache',
+    ]);
+
+    expect(o.unknownOptions, <String>['--name', '-j']);
+    expect(
+      RunnerOptions.parse(const <String>['--cache']).unknownOptions,
+      isEmpty,
+    );
+  });
+
+  test('no paths by default', () {
+    expect(RunnerOptions.parse(const <String>[]).paths, isEmpty);
+  });
 }

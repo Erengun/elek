@@ -47,6 +47,8 @@ jobs:
       - run: dart run elek --cache
       - name: Second run skips everything
         run: dart run elek --cache | tee out.txt && grep -q '^0/6 test files to run' out.txt
+      - name: A path narrows the run and keeps the cache
+        run: dart run elek --cache --dry-run test/cart_test.dart | tee out.txt && grep -q '^0/1 test files to run' out.txt
       - name: Agent hook end to end
         env:
           CLAUDE_PLUGIN_DATA: ${{ runner.temp }}/hook

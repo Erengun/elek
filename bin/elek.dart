@@ -12,6 +12,7 @@ import 'package:elek/src/parity.dart';
 import 'package:elek/src/pubspec.dart';
 import 'package:elek/src/results.dart';
 import 'package:elek/src/run_lock.dart';
+import 'package:elek/src/scope.dart';
 import 'package:elek/src/test_dir.dart';
 import 'package:path/path.dart' as p;
 
@@ -32,7 +33,28 @@ Future<void> main(List<String> args) async {
     File(p.join(pkgDir, 'pubspec.yaml')).readAsStringSync(),
   );
 
-  final List<String> tests = _discover(testDir);
+  if (o.unknownOptions.isNotEmpty) {
+    stderr.writeln(
+      'Unknown option ${o.unknownOptions.join(', ')}. '
+      'Pass test arguments after --, e.g. dart run elek -- --name login.',
+    );
+    exit(64);
+  }
+  final List<String> scope;
+  try {
+    scope = resolveScope(pkgDir, o.paths);
+  } on ScopeError catch (e) {
+    stderr.writeln(e.message);
+    exit(64);
+  }
+  final List<String> discovered = _discover(testDir);
+  final List<String> empty = emptyScopes(discovered, scope);
+  if (empty.isNotEmpty) {
+    // 79 = "no tests ran", what `dart test` exits with for a path like this.
+    stderr.writeln('No test files under test/${empty.join(', test/')}.');
+    exit(79);
+  }
+  final List<String> tests = filterTests(discovered, scope);
   final Map<String, String> hashes = _hashAll(pkgDir, testDir, tests, flutter);
   final List<String> toRun = o.noCache
       ? tests
