@@ -1,3 +1,11 @@
+## Unreleased
+
+- Test paths, as `dart test` takes them, narrow a run to the files under them
+  and keep the cache on: `dart run elek test/unit`. A path outside `test/` or
+  missing exits 64; a path with no test files under it exits 79.
+- An unknown option before `--` exits 64 instead of being ignored; test
+  arguments such as `--name` go after `--`.
+
 ## 0.1.1
 
 - First release on pub.dev, under the MIT license. No code changes from 0.1.0.

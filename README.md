@@ -54,6 +54,7 @@ dart run elek --no-cache      # run everything (still bundled), refresh cache
 dart run elek --dry-run       # list the files that would run
 dart run elek --shards 4      # shard count (default: CPU count / 2)
 dart run elek --store DIR     # cache directory (default .dart_tool/elek/green)
+dart run elek test/unit       # run only the files under a path, cache on
 dart run elek -- --name login # pass arguments to flutter/dart test
 ```
 
@@ -78,6 +79,8 @@ to run every test.
 
 To run a subset, pass test arguments after `--`, e.g.
 `dart run elek -- --name login`. That disables the cache for the run.
+To run only some files, pass their paths as `dart test` takes them, e.g.
+`dart run elek test/unit`. Paths keep the cache on.
 ```
 
 Cloud agents and agents running in GitHub Actions often have `CI` set, and
